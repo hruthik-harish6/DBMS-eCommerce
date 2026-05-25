@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px">
+    <h2>{{ product.name }}</h2>
+    <p style="color:#666;margin:8px 0">Category: <strong>{{ product.category }}</strong></p>
+    <p style="margin:8px 0">{{ product.description }}</p>
+    <p style="font-size:24px;font-weight:bold;color:#27ae60;margin:12px 0">₹{{ "%.2f"|format(product.price) }}</p>
+    <p>Stock available: <strong>{{ product.stock }}</strong></p>
+
+    {% if session.user_id and product.stock > 0 %}
+    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.product_id) }}" style="margin-top:16px;display:flex;gap:8px;align-items:center">
+        <label>Qty:</label>
+        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" style="width:70px">
+        <button type="submit" class="btn btn-success">Add to Cart 🛒</button>
+    </form>
+    {% elif product.stock == 0 %}
+    <p style="color:#e74c3c;font-weight:bold;margin-top:12px">Out of Stock</p>
+    {% else %}
+    <p style="margin-top:12px"><a href="{{ url_for('login') }}" class="btn btn-primary">Login to Buy</a></p>
+    {% endif %}
+
+    <div style="background:#fffde7;padding:10px;margin-top:16px;font-size:12px;border-radius:4px">
+        <strong>SQL used:</strong> <code>SELECT * FROM products WHERE product_id = {{ product.product_id }}</code>
+    </div>
+</div>
+{% endblock %}

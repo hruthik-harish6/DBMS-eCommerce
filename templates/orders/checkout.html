@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h2>✅ Checkout — INSERT INTO orders + order_items</h2>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px">
+<div>
+<div class="card">
+    <h3>Order Summary</h3>
+    <table style="margin-top:10px">
+        <tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr>
+        {% for pid, item in cart.items() %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ "%.2f"|format(item.price) }}</td>
+            <td>₹{{ "%.2f"|format(item.price * item.quantity) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+</div>
+
+<div>
+<div class="card">
+    <h3>Total: <span style="color:#27ae60">₹{{ "%.2f"|format(cart_total) }}</span></h3>
+    <p style="margin:12px 0;font-size:13px;color:#666">
+        Placing order will:<br>
+        1. INSERT INTO orders<br>
+        2. INSERT INTO order_items (× items)<br>
+        3. UPDATE products stock<br>
+        (All in one TRANSACTION)
+    </p>
+    <form method="POST">
+        <button type="submit" class="btn btn-success" style="width:100%">Place Order 🎉</button>
+    </form>
+    <a href="{{ url_for('cart') }}" style="display:block;margin-top:8px;text-align:center;font-size:13px">← Back to Cart</a>
+</div>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ detail.order.order_id }}{% endblock %}
+{% block content %}
+<h2>Order #{{ detail.order.order_id }} Details</h2>
+<p style="color:#666;margin:4px 0;font-size:13px">SQL: SELECT order_items JOIN products JOIN orders JOIN users WHERE order_id = {{ detail.order.order_id }}</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+<div class="card">
+    <h3>Order Info</h3>
+    <p>Status: <span class="badge badge-{{ detail.order.status }}">{{ detail.order.status }}</span></p>
+    <p>Date: {{ detail.order.order_date[:10] }}</p>
+    <p>Customer: {{ detail.order.username }}</p>
+    <p>Email: {{ detail.order.email }}</p>
+</div>
+<div class="card">
+    <h3>Total: <span style="color:#27ae60">₹{{ "%.2f"|format(detail.order.total_amount) }}</span></h3>
+    {% if detail.order.status in ['pending','confirmed'] %}
+    <form method="POST" action="{{ url_for('cancel_order', order_id=detail.order.order_id) }}" onsubmit="return confirm('Cancel this order?')">
+        <button class="btn btn-danger btn-sm" style="margin-top:10px">Cancel Order</button>
+    </form>
+    {% endif %}
+</div>
+</div>
+
+<div class="card" style="margin-top:0">
+    <h3>Items Ordered</h3>
+    <table style="margin-top:10px">
+        <tr><th>Product</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
+        {% for item in detail.items %}
+        <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+            <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<a href="{{ url_for('my_orders') }}" class="btn btn-primary">← Back to Orders</a>
+{% endblock %}

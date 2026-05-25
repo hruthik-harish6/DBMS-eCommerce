@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add Product{% endblock %}
+{% block content %}
+<div style="max-width:500px">
+<div class="card">
+    <h2>➕ Add Product — INSERT INTO products</h2>
+    <form method="POST" style="margin-top:12px">
+        <label>Product Name</label>
+        <input type="text" name="name" required>
+        <label>Description</label>
+        <textarea name="description" rows="3"></textarea>
+        <label>Price (₹)</label>
+        <input type="number" name="price" step="0.01" min="0.01" required>
+        <label>Stock Quantity</label>
+        <input type="number" name="stock" min="0" value="0" required>
+        <label>Category</label>
+        <input type="text" name="category" placeholder="e.g. Electronics, Books">
+        <label>Image URL (optional)</label>
+        <input type="text" name="image_url" placeholder="https://...">
+        <button type="submit" class="btn btn-success" style="width:100%">Add Product</button>
+    </form>
+</div>
+</div>
+{% endblock %}

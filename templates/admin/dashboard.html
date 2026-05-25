@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2>📊 Admin Dashboard — Aggregate Queries</h2>
+<p style="color:#666;font-size:13px;margin:4px 0 16px">SQL: SELECT COUNT(), SUM(), AVG() FROM orders + GROUP BY products</p>
+
+<!-- Summary Stats -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">
+<div class="card" style="text-align:center;background:#e8f5e9">
+    <div style="font-size:28px;font-weight:bold;color:#27ae60">{{ summary.summary.total_orders }}</div>
+    <div style="font-size:13px;color:#555">Total Orders</div>
+    <div style="font-size:11px;color:#999">COUNT(order_id)</div>
+</div>
+<div class="card" style="text-align:center;background:#e3f2fd">
+    <div style="font-size:28px;font-weight:bold;color:#2196f3">₹{{ "%.0f"|format(summary.summary.total_revenue) }}</div>
+    <div style="font-size:13px;color:#555">Total Revenue</div>
+    <div style="font-size:11px;color:#999">SUM(total_amount)</div>
+</div>
+<div class="card" style="text-align:center;background:#fff3e0">
+    <div style="font-size:28px;font-weight:bold;color:#ff9800">₹{{ "%.0f"|format(summary.summary.avg_order_value) }}</div>
+    <div style="font-size:13px;color:#555">Avg Order Value</div>
+    <div style="font-size:11px;color:#999">AVG(total_amount)</div>
+</div>
+</div>
+
+<!-- Top Products -->
+<div class="card">
+    <h3>🏆 Top Products — GROUP BY + SUM(quantity)</h3>
+    <table style="margin-top:10px">
+        <tr><th>Product</th><th>Units Sold</th><th>Revenue</th></tr>
+        {% for p in summary.top_products %}
+        <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.total_sold }}</td>
+            <td>₹{{ "%.2f"|format(p.revenue) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- All Orders -->
+<div class="card">
+    <h3>All Orders — SELECT orders JOIN users</h3>
+    <table style="margin-top:10px">
+        <tr><th>Order ID</th><th>Customer</th><th>Email</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+        {% for o in orders %}
+        <tr>
+            <td><a href="{{ url_for('order_detail', order_id=o.order_id) }}">#{{ o.order_id }}</a></td>
+            <td>{{ o.username }}</td>
+            <td>{{ o.email }}</td>
+            <td>₹{{ "%.2f"|format(o.total_amount) }}</td>
+            <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+            <td>{{ o.order_date[:10] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- All Users -->
+<div class="card">
+    <h3>All Users — SELECT * FROM users</h3>
+    <table style="margin-top:10px">
+        <tr><th>ID</th><th>Username</th><th>Email</th><th>Address</th><th>Joined</th></tr>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.user_id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.address or '—' }}</td>
+            <td>{{ u.created_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
